@@ -576,6 +576,7 @@ except ImportError:
 logger = logging.getLogger(__name__)
 
 
+_ADDITIVE_PENALTY_CONTEXT_SIZE = 512
 _MLX_ACTIVE_MEMORY_SAMPLE_STALE_S = 2.0
 
 
@@ -4033,11 +4034,13 @@ class Scheduler:
                 if sampling_params.presence_penalty != 0.0
                 else None
             ),
+            presence_context_size=_ADDITIVE_PENALTY_CONTEXT_SIZE,
             frequency_penalty=(
                 sampling_params.frequency_penalty
                 if sampling_params.frequency_penalty != 0.0
                 else None
             ),
+            frequency_context_size=_ADDITIVE_PENALTY_CONTEXT_SIZE,
             **(
                 {"repetition_context_size": sampling_params.repetition_context_size}
                 if sampling_params.repetition_context_size is not None
@@ -8979,11 +8982,13 @@ class Scheduler:
                 if sampling_params.presence_penalty != 0.0
                 else None
             ),
+            presence_context_size=_ADDITIVE_PENALTY_CONTEXT_SIZE,
             frequency_penalty=(
                 sampling_params.frequency_penalty
                 if sampling_params.frequency_penalty != 0.0
                 else None
             ),
+            frequency_context_size=_ADDITIVE_PENALTY_CONTEXT_SIZE,
             **(
                 {"repetition_context_size": sampling_params.repetition_context_size}
                 if sampling_params.repetition_context_size is not None

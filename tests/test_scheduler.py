@@ -2834,6 +2834,31 @@ class TestSchedulerStopTokens:
         assert mock_tokenizer.eos_token_id in stop_tokens
 
 
+@pytest.mark.parametrize("batch_default", [False, True], ids=["request", "batch"])
+@pytest.mark.parametrize(
+    ("penalty", "expected"),
+    [("presence_penalty", -1.0), ("frequency_penalty", -2.0)],
+)
+def test_scheduler_penalties_include_older_tokens(
+    mock_model, mock_tokenizer, batch_default, penalty, expected
+):
+    scheduler = Scheduler(model=mock_model, tokenizer=mock_tokenizer)
+    sampling_params = SamplingParams(**{penalty: 1.0})
+    if batch_default:
+        batch = scheduler._create_batch_generator(sampling_params)
+        processors = batch.logits_processors
+    else:
+        _, processors = scheduler._build_sampler_and_processors(sampling_params)
+
+    tokens = mx.array([0] * 5 + [1, 1] + [0] * 53)
+    logits = mx.zeros((1, 3))
+    for process in processors:
+        logits = process(tokens, logits)
+
+    assert logits[0, 1].item() == expected
+    assert logits[0, 2].item() == 0.0
+
+
 class TestSchedulerSuppressTokens:
     """Tests for generation_config.suppress_tokens handling."""
 
